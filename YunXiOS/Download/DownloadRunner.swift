@@ -126,7 +126,9 @@ final class DownloadRunner {
     // MARK: - 分片下载
 
     private func runChunked(total: Int64) async throws -> Output {
-        let threads = max(1, min(input.threadCount, 32))
+        // 夸克支持更高分片并发；其他平台维持 32，避免扩大不必要的请求压力。
+        let maximumThreads = input.platform == "quark" ? 512 : 32
+        let threads = max(1, min(input.threadCount, maximumThreads))
         let blockSize = input.blockSize > 0 ? input.blockSize : Self.computeBlockSize(total: total, threads: threads)
         let blocks = Self.planBlocks(total: total, blockSize: blockSize)
         let doneStarts = Set(completed.map { $0.start })

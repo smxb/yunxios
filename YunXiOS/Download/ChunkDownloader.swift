@@ -62,7 +62,8 @@ final class ChunkDownloader: NSObject {
         config.urlCache = nil
         config.timeoutIntervalForRequest = 60
         config.timeoutIntervalForResource = 24 * 3600
-        config.httpMaximumConnectionsPerHost = 64
+        // 夸克可配置到 512 个分片 worker；URLSession 的每主机连接上限需同步放宽。
+        config.httpMaximumConnectionsPerHost = 512
         let queue = OperationQueue()
         queue.maxConcurrentOperationCount = 1
         return URLSession(configuration: config, delegate: self, delegateQueue: queue)

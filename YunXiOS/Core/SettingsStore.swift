@@ -128,14 +128,17 @@ final class SettingsStore: ObservableObject {
         }
     }
 
-    /// 按平台取分片线程数（对应 downloadThreadsFor）
+    /// 按平台取分片线程数：夸克最高 512，其余平台最高 32。
     func downloadThreads(for platform: String) -> Int {
         let key = "download_threads_\(platform)"
-        return clampInt(defaults.object(forKey: key) as? Int ?? defaultThreads, 1, 32)
+        let maximum = platform == "quark" ? 512 : 32
+        return clampInt(defaults.object(forKey: key) as? Int ?? defaultThreads, 1, maximum)
     }
 
     func setDownloadThreads(_ value: Int, for platform: String) {
-        defaults.set(clampInt(value, 1, 32), forKey: "download_threads_\(platform)")
+        let maximum = platform == "quark" ? 512 : 32
+        defaults.set(clampInt(value, 1, maximum), forKey: "download_threads_\(platform)")
+        objectWillChange.send()
     }
 
     func applyProxy() {

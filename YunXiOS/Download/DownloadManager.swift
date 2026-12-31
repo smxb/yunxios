@@ -31,7 +31,8 @@ enum DownloadSettings {
     static func threads(for platform: String) -> Int {
         let key = "download_threads_\(platform)"
         let fallback = defaults.object(forKey: "default_threads") as? Int ?? 8
-        return min(max(defaults.object(forKey: key) as? Int ?? fallback, 1), 32)
+        let maximum = platform == "quark" ? 512 : 32
+        return min(max(defaults.object(forKey: key) as? Int ?? fallback, 1), maximum)
     }
 
     static var downloadDirName: String {

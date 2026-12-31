@@ -44,6 +44,15 @@ struct SettingsView: View {
                     )
 
                     Stepper(
+                        "夸克分片线程数：\(settings.downloadThreads(for: "quark"))",
+                        value: Binding(
+                            get: { settings.downloadThreads(for: "quark") },
+                            set: { settings.setDownloadThreads($0, for: "quark") }
+                        ),
+                        in: 1...512
+                    )
+
+                    Stepper(
                         "限速：\(settings.speedLimitKBps == 0 ? "不限速" : "\(settings.speedLimitKBps) KB/s")",
                         value: Binding(
                             get: { settings.speedLimitKBps },
